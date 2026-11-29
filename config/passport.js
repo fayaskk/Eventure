@@ -14,7 +14,8 @@ passport.use(
         process.env.GOOGLE_CLIENT_SECRET,
 
       callbackURL:
-        process.env.GOOGLE_CALLBACK_URL
+        process.env.GOOGLE_CALLBACK_URL ||
+  "https://eventureshop.in/api/auth/google/callback"
     },
 
     async (
