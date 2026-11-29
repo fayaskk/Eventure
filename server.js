@@ -23,11 +23,11 @@ const startServer = async () => {
 
   try {
     await connectDB();
-<<<<<<< HEAD
+
     startBookingExpirationJob();
     startEventCompletionJob();
     startTicketCancellationRefundJob();
-=======
+
 
     const server = createServer(app);
 
@@ -40,7 +40,7 @@ const startServer = async () => {
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
->>>>>>> feature/sort-events
+
   } catch (error) {
     console.error("Database/startup job error:", error);
   }
