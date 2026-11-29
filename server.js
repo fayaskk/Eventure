@@ -23,9 +23,24 @@ const startServer = async () => {
 
   try {
     await connectDB();
+<<<<<<< HEAD
     startBookingExpirationJob();
     startEventCompletionJob();
     startTicketCancellationRefundJob();
+=======
+
+    const server = createServer(app);
+
+    initializeSocket(server);
+
+    startBookingExpirationJob();
+    startEventCompletionJob();
+    startTicketCancellationRefundJob();
+
+    server.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+>>>>>>> feature/sort-events
   } catch (error) {
     console.error("Database/startup job error:", error);
   }
