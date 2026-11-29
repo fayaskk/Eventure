@@ -70,8 +70,6 @@ export const signup = async (req, res) => {
 
         await sendOTPEmail(normalizedEmail, otp);
 
-
-
         return res.status(200).json({
           message:
             "Your account already exists but is not verified. A new OTP has been sent.",
@@ -115,8 +113,6 @@ export const signup = async (req, res) => {
 
     await sendOTPEmail(normalizedEmail, otp);
 
-
-
     return res.status(200).json({
       success: true,
       message: "OTP sent to your email",
@@ -130,7 +126,6 @@ export const signup = async (req, res) => {
     });
   }
 };
-
 export const googleCallback = async (req, res) => {
   try {
     const user = req.user;
@@ -150,7 +145,7 @@ export const googleCallback = async (req, res) => {
                   type: "google-auth-error",
                   error: "google-auth-failed"
                 },
-                window.location.origin
+                "https://eventureshop.in"
               );
             }
 
@@ -176,7 +171,7 @@ export const googleCallback = async (req, res) => {
                   type: "google-auth-error",
                   error: "blocked"
                 },
-                window.location.origin
+                "https://eventureshop.in"
               );
             }
 
@@ -202,7 +197,7 @@ export const googleCallback = async (req, res) => {
                   type: "google-auth-error",
                   error: "deleted"
                 },
-                window.location.origin
+                "https://eventureshop.in"
               );
             }
 
@@ -239,7 +234,7 @@ export const googleCallback = async (req, res) => {
                 type: "google-auth-success",
                 token: token
               },
-              window.location.origin
+              "https://eventureshop.in"
             );
 
             window.close();
@@ -267,7 +262,7 @@ export const googleCallback = async (req, res) => {
                 type: "google-auth-error",
                 error: "google-auth-failed"
               },
-              window.location.origin
+              "https://eventureshop.in"
             );
 
             window.close();
@@ -280,7 +275,6 @@ export const googleCallback = async (req, res) => {
     `);
   }
 };
-
 export const verifyOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -511,8 +505,6 @@ export const forgotPassword = async (req, res) => {
 
     await sendOTPEmail(normalizedEmail, otp);
 
-
-
     return res.status(200).json({
       success: true,
       message: "OTP sent to your email",
@@ -540,8 +532,8 @@ export const verifyForgotPasswordOTP = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedOTP = otp.trim();
- const emailRegex =
-  /^(?=.{6,254}$)(?=.{2,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
+    const emailRegex =
+      /^(?=.{6,254}$)(?=.{2,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
     if (!emailRegex.test(normalizedEmail)) {
       return res.status(400).json({
