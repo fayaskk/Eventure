@@ -496,9 +496,7 @@ body:not(.host-layout) .event-details-layout {
         width: 100%;
     }
 }
-/* =================================
-   EVENT DETAILS DARK THEME
-================================= */
+
 
 html[data-theme="dark"] body.event-details-page {
     background: #0b1120;

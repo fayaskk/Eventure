@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import sharp from "sharp";
 import { v2 as cloudinary } from "cloudinary";
-import process from "process";
+import process, { availableMemory } from "process";
 import { Category } from "../models/category.model.js";
 import { Event } from "../models/event.model.js";
 import { Booking } from "../models/booking.model.js";
@@ -158,12 +158,48 @@ export const getPublicEventsService = async (
   }
 
   const skip = (page - 1) * limit;
+let events;
 
-  const events = await Event.find(filter)
+if (sort === "price_low" || sort === "price_high") {
+  const pipeline = [
+  {
+    $match: filter,
+  },{
+  $addFields: {
+    availableTickets: {
+      $filter: {
+        input: "$tickets",
+        as: "ticket",
+        cond: {
+cond: {
+  $gt: [
+    {
+      $subtract: [
+        "$$ticket.quantity",
+        {
+          $add: [
+            "$$ticket.reserved",
+            "$$ticket.sold"
+          ]
+        }
+      ]
+    },
+    0
+  ]
+}        }
+      }
+    }
+  }
+}
+];
+} else {
+    events = await Event.find(filter)
     .populate("category", "name slug")
     .sort(sortQuery)
     .skip(skip)
     .limit(limit);
+}
+
 
   const totalEvents = await Event.countDocuments(filter);
 
