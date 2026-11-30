@@ -430,9 +430,14 @@ const attachCancellationHandlers = () => {
     button.addEventListener("click", async () => {
       const ticketId = button.dataset.ticketId;
 
-      const confirmed = window.confirm(
-        "Are you sure you want to request cancellation? You will have 30 minutes to withdraw this request.",
-      );
+      const confirmed = await showTicketConfirmation({
+        title: "Cancel Ticket?",
+        message:
+          "Are you sure you want to request cancellation? You will have 30 minutes to withdraw this request.",
+        confirmText: "Yes, Cancel Ticket",
+        cancelText: "Keep Ticket",
+        type: "danger",
+      });
 
       if (!confirmed) return;
 
@@ -446,9 +451,14 @@ const attachCancellationHandlers = () => {
       button.addEventListener("click", async () => {
         const ticketId = button.dataset.ticketId;
 
-        const confirmed = window.confirm(
-          "Do you want to withdraw your ticket cancellation request?",
-        );
+        const confirmed = await showTicketConfirmation({
+          title: "Withdraw Cancellation?",
+          message:
+            "Are you sure you want to withdraw your ticket cancellation request? Your ticket will remain active.",
+          confirmText: "Yes, Withdraw",
+          cancelText: "Keep Cancellation",
+          type: "warning",
+        });
 
         if (!confirmed) return;
 
@@ -456,6 +466,117 @@ const attachCancellationHandlers = () => {
       });
     });
 };
+
+const showTicketConfirmation = ({
+  title,
+  message,
+  confirmText,
+  cancelText,
+  type = "danger",
+}) => {
+  return new Promise((resolve) => {
+    const existingModal = document.querySelector(
+      ".ticket-confirmation-overlay"
+    );
+
+    if (existingModal) {
+      resolve(false);
+      return;
+    }
+
+    const overlay = document.createElement("div");
+
+    overlay.className = "ticket-confirmation-overlay";
+
+    overlay.innerHTML = `
+      <div class="ticket-confirmation-modal">
+
+        <div class="ticket-confirmation-icon ${type}">
+          !
+        </div>
+
+        <h2>${escapeTicketHtml(title)}</h2>
+
+        <p>${escapeTicketHtml(message)}</p>
+
+        <div class="ticket-confirmation-actions">
+
+          <button
+            type="button"
+            class="ticket-confirmation-cancel"
+          >
+            ${escapeTicketHtml(cancelText)}
+          </button>
+
+          <button
+            type="button"
+            class="ticket-confirmation-confirm ${type}"
+          >
+            ${escapeTicketHtml(confirmText)}
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const cancelButton = overlay.querySelector(
+      ".ticket-confirmation-cancel"
+    );
+
+    const confirmButton = overlay.querySelector(
+      ".ticket-confirmation-confirm"
+    );
+
+    let isClosed = false;
+
+    const closeModal = (confirmed) => {
+      if (isClosed) return;
+
+      isClosed = true;
+
+      overlay.classList.remove("active");
+
+      setTimeout(() => {
+        overlay.remove();
+        resolve(confirmed);
+      }, 200);
+    };
+
+    cancelButton.addEventListener("click", () => {
+      closeModal(false);
+    });
+
+    confirmButton.addEventListener("click", () => {
+      closeModal(true);
+    });
+
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) {
+        closeModal(false);
+      }
+    });
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape" && !isClosed) {
+        closeModal(false);
+        document.removeEventListener("keydown", handleEscape);
+      }
+    };
+
+    document.addEventListener("keydown", handleEscape);
+
+    requestAnimationFrame(() => {
+      overlay.classList.add("active");
+      cancelButton.focus();
+    });
+  });
+};
+
+
+
 
 const performTicketAction = async (ticketId, action, button) => {
   const token = getTicketToken();

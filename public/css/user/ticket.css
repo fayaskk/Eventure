@@ -739,3 +739,255 @@ body.host-layout .ticket-page-main {
         padding: 22px 14px;
     }
 }
+.ticket-confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(10, 15, 30, 0.75);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.ticket-confirmation-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ticket-confirmation-modal {
+    width: 100%;
+    max-width: 440px;
+
+    padding: 35px 30px;
+
+    border-radius: 20px;
+
+    background: #ffffff !important;
+    color: #17233b !important;
+
+    text-align: center;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+
+    transform: translateY(25px) scale(0.95);
+
+    transition: transform 0.25s ease;
+}
+
+.ticket-confirmation-overlay.active .ticket-confirmation-modal {
+    transform: translateY(0) scale(1);
+}
+
+.ticket-confirmation-icon {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 22px;
+
+    border-radius: 50%;
+
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.ticket-confirmation-icon.danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ticket-confirmation-icon.warning {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.ticket-confirmation-modal h2 {
+    margin: 0 0 12px;
+
+    color: #17233b !important;
+
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.ticket-confirmation-modal p {
+    margin: 0 0 28px;
+
+    color: #64748b !important;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.ticket-confirmation-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.ticket-confirmation-actions button {
+    flex: 1;
+
+    min-height: 46px;
+    padding: 12px 14px;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.ticket-confirmation-cancel {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.ticket-confirmation-cancel:hover {
+    background: #e2e8f0;
+}
+
+.ticket-confirmation-confirm.danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.ticket-confirmation-confirm.danger:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+.ticket-confirmation-confirm.warning {
+    background: #ea580c;
+    color: #ffffff;
+}
+
+.ticket-confirmation-confirm.warning:hover {
+    background: #c2410c;
+    transform: translateY(-2px);
+}
+
+.ticket-confirmation-actions button:active {
+    transform: scale(0.97);
+}
+
+.ticket-confirmation-actions button:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .ticket-confirmation-modal {
+        padding: 28px 20px;
+        border-radius: 16px;
+    }
+
+    .ticket-confirmation-modal h2 {
+        font-size: 20px;
+    }
+
+    .ticket-confirmation-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ticket-confirmation-actions button {
+        width: 100%;
+    }
+}
+.digital-ticket-page .digital-ticket-card {
+    background: #ffffff !important;
+    color: #17233b !important;
+}
+
+.digital-ticket-page .digital-ticket-body {
+    background: #ffffff !important;
+    color: #17233b !important;
+}
+
+.digital-ticket-page .digital-ticket-details span,
+.digital-ticket-page .individual-ticket-details span {
+    color: #64748b !important;
+}
+
+.digital-ticket-page .digital-ticket-details strong,
+.digital-ticket-page .individual-ticket-details strong {
+    color: #17233b !important;
+    font-weight: 700;
+}
+
+.digital-ticket-page .digital-ticket-items > h3,
+.digital-ticket-page .individual-ticket-header h3 {
+    color: #17233b !important;
+}
+
+.digital-ticket-page .individual-ticket {
+    background: #fbfcff !important;
+    border-color: #e2e8f0 !important;
+}
+
+.digital-ticket-page .individual-ticket-status {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+}
+
+.digital-ticket-page .digital-ticket-total {
+    color: #475569 !important;
+    font-weight: 600;
+}
+
+.digital-ticket-page .digital-ticket-total strong {
+    color: #4f46c8 !important;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.digital-ticket-page .digital-ticket-footer {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+.digital-ticket-page .ticket-row-label {
+    color: #64748b !important;
+}
+
+.digital-ticket-page .qr-booking-reference {
+    color: #475569 !important;
+}
+
+.digital-ticket-page .individual-ticket-qr-section h4 {
+    color: #17233b !important;
+}
+
+.digital-ticket-page .individual-ticket-qr-section > p {
+    color: #64748b !important;
+}
+
+.digital-ticket-page .digital-ticket-header h1 {
+    color: #17233b !important;
+}
+
+.digital-ticket-page .digital-ticket-header > p:not(.section-label) {
+    color: #64748b !important;
+}
+
+.digital-ticket-page .back-link {
+    color: #4f46c8 !important;
+}
