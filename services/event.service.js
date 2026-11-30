@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import sharp from "sharp";
 import { v2 as cloudinary } from "cloudinary";
-import process, { availableMemory } from "process";
+import process from "process";
 import { Category } from "../models/category.model.js";
 import { Event } from "../models/event.model.js";
 import { Booking } from "../models/booking.model.js";
