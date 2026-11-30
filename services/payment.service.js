@@ -312,11 +312,12 @@ const confirmCapturedPaymentTransaction = async ({
 
       await currentPayment.save({ session });
 
-      const individualTickets = allocatedTickets.map((ticket) => ({
+const individualTickets = allocatedTickets.map((ticket, index) => ({
         booking: currentBooking._id,
         event: currentBooking.event,
         ticketTypeId: ticket.ticketTypeId,
         ticketName: ticket.ticketName,
+        ticketCode: `EVT-${Date.now().toString(36).toUpperCase()}-${index + 1}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
         price: ticket.originalPricePaise / 100,
         paidAmountPaise: ticket.paidAmountPaise,
         platformFeePaise: ticket.platformFeePaise,
