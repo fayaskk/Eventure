@@ -519,10 +519,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       },
     ];
 
-    for (const document of documentFields) {
-      const typeField = document.getElementById(document.typeId);
+    for (const doc of documentFields) {
+      const typeField = document.getElementById(doc.typeId);
 
-      const fileField = document.getElementById(document.fileId);
+      const fileField = document.getElementById(doc.fileId);
 
       if (!typeField.value) {
         return showValidationError(
@@ -536,7 +536,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const hasNewFile = fileField.files && fileField.files.length > 0;
 
       const existingFile =
-        existingApplication?.documents?.[document.fileId]?.fileUrl;
+        existingApplication?.documents?.[doc.fileId]?.fileUrl;
 
       if (!hasNewFile && !existingFile) {
         return showValidationError(
