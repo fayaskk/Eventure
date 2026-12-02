@@ -1100,3 +1100,26 @@ html[data-theme="dark"] .apply-host-page .review-grid strong {
 .swal2-popup {
   z-index: 20001 !important;
 }
+.apply-host-page .document-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 22px;
+  align-items: start;
+}
+
+.apply-host-page .document-row .form-group {
+  min-width: 0;
+}
+
+.apply-host-page .document-row input,
+.apply-host-page .document-row select {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .apply-host-page .document-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
