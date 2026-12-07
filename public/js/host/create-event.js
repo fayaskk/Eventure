@@ -1432,16 +1432,30 @@ const submitEvent = async () => {
 
     const formData = createFormData("pending");
 
-    const response = await authenticatedFetch("/api/host/events", {
-      method: "POST",
-      body: formData,
-    });
+const response = await authenticatedFetch("/api/host/events", {
+  method: "POST",
+  body: formData,
+});
 
-    const result = await response.json();
+const contentType = response.headers.get("content-type") || "";
 
-    if (!response.ok) {
-      throw new Error(result.message || "Unable to create event.");
-    }
+let result;
+
+if (contentType.includes("application/json")) {
+  result = await response.json();
+} else {
+  const responseText = await response.text();
+
+  console.error("Non-JSON server response:", responseText);
+
+  throw new Error(
+    `Server returned an unexpected response. Status: ${response.status}`,
+  );
+}
+
+if (!response.ok) {
+  throw new Error(result.message || "Unable to create event.");
+}
 
     await Swal.fire({
       icon: "success",
