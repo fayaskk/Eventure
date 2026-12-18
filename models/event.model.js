@@ -81,6 +81,11 @@ const eventSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    totalCapacity: {
+  type: Number,
+  required: true,
+  min: 1,
+},
 
     tickets: [
       {

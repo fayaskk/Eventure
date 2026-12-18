@@ -21,6 +21,7 @@ export const createHostEvent = async (req, res) => {
       startTime,
       endTime,
       tickets,
+      totalCapacity,
       bookingPolicy,
       status,
     } = req.body;
@@ -92,7 +93,26 @@ export const createHostEvent = async (req, res) => {
         message: "At least one ticket type is required.",
       });
     }
+    const parsedCapacity =
+      totalCapacity === undefined || totalCapacity === ""
+        ? undefined
+        : Number(totalCapacity);
 
+    if (status !== "draft" && !Number.isInteger(parsedCapacity)) {
+      return res.status(400).json({
+        success: false,
+        message: "Total event capacity must be a valid number.",
+      });
+    }
+    if (
+      parsedCapacity !== undefined &&
+      (!Number.isInteger(parsedCapacity) || parsedCapacity < 1)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Total event capacity must be a positive whole number.",
+      });
+    }
     for (const ticket of parsedTickets) {
       if (
         !ticket.name ||
@@ -104,6 +124,34 @@ export const createHostEvent = async (req, res) => {
           message: "Each ticket must have name, price and quantity.",
         });
       }
+
+      if (!Number.isFinite(Number(ticket.price)) || Number(ticket.price) <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Ticket price must be greater than zero.",
+        });
+      }
+
+      if (
+        !Number.isInteger(Number(ticket.quantity)) ||
+        Number(ticket.quantity) < 1
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Ticket quantity must be a positive whole number.",
+        });
+      }
+    }
+
+    const allocatedTickets = parsedTickets.reduce((total, ticket) => {
+      return total + Number(ticket.quantity);
+    }, 0);
+
+    if (parsedCapacity !== undefined && allocatedTickets > parsedCapacity) {
+      return res.status(400).json({
+        success: false,
+        message: `Total ticket quantity (${allocatedTickets}) cannot exceed event capacity (${parsedCapacity}).`,
+      });
     }
 
     const eventData = {
@@ -116,6 +164,7 @@ export const createHostEvent = async (req, res) => {
       eventDate,
       startTime,
       endTime,
+      totalCapacity: parsedCapacity,
       tickets: parsedTickets,
       bookingPolicy: parsedBookingPolicy,
       status: status || "pending",

@@ -375,6 +375,32 @@
                         + Add Ticket
                       </button>
                     </div>
+                    <div class="capacity-section">
+
+                      <div class="form-group">
+                        <label for="totalCapacity">Total Event Capacity</label>
+
+                        <input type="number" id="totalCapacity" min="1" step="1"
+                          placeholder="Enter maximum event capacity">
+
+                        <small id="totalCapacityError" class="error-message"></small>
+                      </div>
+
+                      <div class="capacity-summary">
+                        <p>
+                          Allocated Tickets:
+                          <strong id="allocatedTicketCount">0</strong>
+                        </p>
+
+                        <p>
+                          Remaining Capacity:
+                          <strong id="remainingCapacity">0</strong>
+                        </p>
+
+                        <p id="capacityMessage"></p>
+                      </div>
+
+                    </div>
 
                     <div id="ticketsContainer"></div>
 

@@ -249,6 +249,7 @@ export const createEventService = async (hostId, eventData) => {
     eventDate,
     startTime,
     endTime,
+    totalCapacity,
     tickets,
     bookingPolicy,
     status,
@@ -288,6 +289,7 @@ export const createEventService = async (hostId, eventData) => {
     eventDate,
     startTime,
     endTime,
+    totalCapacity,
     tickets,
     bookingPolicy,
     status,
@@ -704,7 +706,7 @@ export const approveUpdatedEventService = async (eventId) => {
     }
   }
 
-  // Existing tickets with sales or reservations cannot be removed.
+
   for (const originalTicket of originalTickets) {
     const ticketId = originalTicket._id.toString();
 
@@ -743,7 +745,7 @@ export const approveUpdatedEventService = async (eventId) => {
   event.editRequestRejectionReason = undefined;
   event.editReviewRejectionReason = undefined;
 
-  // Keep the existing visibility behavior for now.
+
   event.isVisible = true;
 
   return await event.save();

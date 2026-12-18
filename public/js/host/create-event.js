@@ -4,6 +4,7 @@ const eventForm = {
   eventName: "",
   description: "",
   category: "",
+  totalCapacity: NaN,
   banner: null,
   promoVideo: null,
   location: {
@@ -68,6 +69,12 @@ const noTicketsMessage = getElement("noTicketsMessage");
 const addTicketBtn = getElement("addTicketBtn");
 const reviewContainer = getElement("reviewContainer");
 
+const totalCapacityInput = getElement("totalCapacity");
+const totalCapacityError = getElement("totalCapacityError");
+
+const allocatedTicketCount = getElement("allocatedTicketCount");
+const remainingCapacity = getElement("remainingCapacity");
+const capacityMessage = getElement("capacityMessage");
 const createEventForm = getElement("createEventForm");
 
 let currentStep = 1;
@@ -940,6 +947,42 @@ const validateLocation = async () => {
 
   return true;
 };
+const getAllocatedTicketCount = () => {
+  return eventForm.tickets.reduce((total, ticket) => {
+    return (
+      total +
+      (Number.isInteger(ticket.quantity) && ticket.quantity > 0
+        ? ticket.quantity
+        : 0)
+    );
+  }, 0);
+};
+
+const updateCapacitySummary = () => {
+  const allocated = getAllocatedTicketCount();
+
+  const capacity = eventForm.totalCapacity;
+
+  const remaining = Number.isInteger(capacity) ? capacity - allocated : 0;
+
+  if (allocatedTicketCount) {
+    allocatedTicketCount.textContent = allocated;
+  }
+
+  if (remainingCapacity) {
+    remainingCapacity.textContent = remaining;
+  }
+
+  if (capacityMessage) {
+    if (!Number.isInteger(capacity) || capacity <= 0) {
+      capacityMessage.textContent = "Enter the total event capacity.";
+    } else if (remaining < 0) {
+      capacityMessage.textContent = `You have exceeded the event capacity by ${Math.abs(remaining)} tickets.`;
+    } else {
+      capacityMessage.textContent = `${remaining} ticket slots remaining.`;
+    }
+  }
+};
 
 const updateTicket = (ticketId, field, value) => {
   const ticket = eventForm.tickets.find((item) => item.id === ticketId);
@@ -959,6 +1002,7 @@ const updateTicket = (ticketId, field, value) => {
   if (field === "quantity") {
     ticket.quantity = value === "" ? NaN : Number(value);
   }
+  updateCapacitySummary();
 };
 
 const addTicket = () => {
@@ -972,16 +1016,44 @@ const addTicket = () => {
     price: NaN,
     quantity: NaN,
   });
-
+  updateCapacitySummary();
   renderTickets();
 };
 
 const removeTicket = (ticketId) => {
   eventForm.tickets = eventForm.tickets.filter((item) => item.id !== ticketId);
-
+  updateCapacitySummary();
   renderTickets();
 };
 
+const validateTotalCapacity = () => {
+  const capacity = Number(totalCapacityInput?.value);
+
+  let isValid = true;
+
+  if (!totalCapacityInput || !totalCapacityInput.value.trim()) {
+    isValid = false;
+  } else if (!Number.isInteger(capacity) || capacity <= 0) {
+    isValid = false;
+  } else if (getAllocatedTicketCount() > capacity) {
+    isValid = false;
+  }
+
+
+  if (totalCapacityInput) {
+    totalCapacityInput.classList.toggle("invalid", !isValid);
+  }
+
+  if (!isValid) {
+    return false;
+  }
+
+  eventForm.totalCapacity = capacity;
+
+  updateCapacitySummary();
+
+  return true;
+};
 const renderTickets = () => {
   if (!ticketsContainer) {
     return;
@@ -1116,7 +1188,6 @@ const createTicketField = ({
 
   return wrapper;
 };
-
 const validateTickets = ({ allowIncomplete = false } = {}) => {
   if (!eventForm.tickets.length) {
     if (allowIncomplete) {
@@ -1145,7 +1216,6 @@ const validateTickets = ({ allowIncomplete = false } = {}) => {
 
     if (!name) {
       showMessage("Every ticket must have a name.", "warning");
-
       return false;
     }
 
@@ -1153,7 +1223,6 @@ const validateTickets = ({ allowIncomplete = false } = {}) => {
 
     if (names.has(normalizedName)) {
       showMessage("Ticket names must be unique.", "warning");
-
       return false;
     }
 
@@ -1161,7 +1230,6 @@ const validateTickets = ({ allowIncomplete = false } = {}) => {
 
     if (!Number.isFinite(price) || price <= 0) {
       showMessage("Ticket price must be greater than zero.", "warning");
-
       return false;
     }
 
@@ -1170,9 +1238,35 @@ const validateTickets = ({ allowIncomplete = false } = {}) => {
         "Ticket quantity must be a positive whole number.",
         "warning",
       );
-
       return false;
     }
+  }
+
+
+  if (!validateTotalCapacity()) {
+    showStep(3);
+
+    const capacity = Number(totalCapacityInput?.value);
+    const allocated = getAllocatedTicketCount();
+
+    let errorMessage = "Please enter a valid total event capacity.";
+
+    if (allocated > capacity && Number.isInteger(capacity) && capacity > 0) {
+      errorMessage =
+        `You have allocated ${allocated} tickets, ` +
+        `but your event capacity is only ${capacity}. ` +
+        `Please reduce the ticket quantities.`;
+    }
+
+    Swal.fire({
+      icon: "warning",
+      title: "Event Capacity Exceeded!",
+      text: errorMessage,
+      confirmButtonText: "Okay",
+      confirmButtonColor: "#6355e7",
+    });
+
+    return false;
   }
 
   return true;
@@ -1338,7 +1432,10 @@ const renderReview = () => {
 
     <div class="review-section">
       <h3>Tickets</h3>
-
+<div class="review-item">
+  <span>Total Event Capacity</span>
+  <strong>${escapeHtml(eventForm.totalCapacity)}</strong>
+</div>
       ${ticketRows || '<p class="empty-review">No tickets have been added.</p>'}
     </div>
 
@@ -1362,7 +1459,7 @@ const createFormData = (status = "pending") => {
   formData.append("eventName", eventForm.eventName);
   formData.append("description", eventForm.description);
   formData.append("category", eventForm.category);
-
+  formData.append("totalCapacity", eventForm.totalCapacity);
   if (eventForm.banner) {
     formData.append("banner", eventForm.banner);
   }
@@ -1438,6 +1535,20 @@ const response = await authenticatedFetch("/api/host/events", {
 });
 
 const contentType = response.headers.get("content-type") || "";
+
+let result;
+
+if (contentType.includes("application/json")) {
+  result = await response.json();
+} else {
+  const responseText = await response.text();
+
+  console.error("Non-JSON server response:", responseText);
+
+  throw new Error(
+    `Server returned an unexpected response. Status: ${response.status}`,
+  );
+}
 
 let result;
 
@@ -1823,6 +1934,14 @@ const initializeCreateEventPage = () => {
   renderTickets();
 
   loadCategories();
+  if (totalCapacityInput) {
+  totalCapacityInput.addEventListener("input", () => {
+    eventForm.totalCapacity = Number(totalCapacityInput.value);
+
+    validateTotalCapacity();
+    updateCapacitySummary();
+  });
+}
 };
 
 initializeCreateEventPage();
