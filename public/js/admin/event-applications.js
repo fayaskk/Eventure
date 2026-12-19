@@ -75,10 +75,9 @@ const renderEvents = (events) => {
 
       <div class="event-content">
 
-        <span class="event-category">
-          ${event.category.name}
-        </span>
-
+<span class="event-category">
+${event.category?.name || "Uncategorized"}
+</span>
         <h3 class="event-name">
           ${event.eventName}
         </h3>
@@ -91,9 +90,9 @@ const renderEvents = (events) => {
           ${event.host.email}
         </p>
 
-        <p class="event-location">
-          ${event.location.city}
-        </p>
+<p class="event-location">
+${event.location?.city || "Location not available"}
+</p>
 
         <div class="event-schedule">
 
