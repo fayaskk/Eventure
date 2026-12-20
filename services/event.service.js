@@ -1103,10 +1103,23 @@ export const approveEventService = async (eventId) => {
 
   if (event.status !== "pending") {
     const error = new Error("Only pending events can be approved");
-
     error.statusCode = 400;
-
     throw error;
+  }
+
+  if (!event.totalCapacity) {
+    const totalCapacity = event.tickets.reduce(
+      (total, ticket) => total + ticket.quantity,
+      0,
+    );
+
+    if (totalCapacity < 1) {
+      const error = new Error("Event must have a valid ticket capacity");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    event.totalCapacity = totalCapacity;
   }
 
   event.status = "approved";
